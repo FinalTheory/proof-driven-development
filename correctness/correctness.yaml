@@ -7484,22 +7484,21 @@ id_allocator:
     T: 3
 assurance:
   specification_coverage:
-    status: closed
-    auditor_count: 11
-    rationale: Frozen-model coverage campaign completed only after bootstrap hashes and four
-      mandatory semantic-closure passes. Four fresh canonical scouts were run. Scout A's reconnect
-      H/H+1 zero-render witness was disqualified by current C37/G4/G7 head-bound reconciliation,
-      confirmed by fresh checker and challenger. Scout B's cross-document scalar client_change_id
-      terminal-cache witness was disqualified by G5/L161 full-key terminal-outcome binding,
-      confirmed by fresh checker and challenger. Scout C produced two existing-claim violations
-      (G7/L107 resync edit freeze and A3 retry identity reuse) plus one claims-consistent temporary
-      zero-visible-copy interval; fresh checker and challenger classified that interval as a
-      stronger UX guarantee not required by the canonical design. Scout D's
-      task/session/current-result-slot witness was outside the Google Docs
-      document/edit/reconnect/recovery failure model and was rejected by a fresh challenger. No
-      candidate survived the full gate. correctness.yaml and design/google-docs.md hashes matched
-      the bootstrap snapshot at campaign completion.
-    signature: bded98d52de6ba4f6a3390fbdd756a61baff5135de4a53a5a6f2ed563d4708d0
+    status: gap_found
+    auditor_count: 8
+    rationale: 'Canonical coverage campaign on model signature 5c0b6a93e8856d4d6eaba2590e858dadf52e37cbedf741074672c9e95b9aa04a:
+      four fresh isolated scouts, with fresh checker/challenger pairs for two serious candidates. Both
+      checkers classified BOUNDARY_DEFECT and both challengers returned SURVIVES_GATE with violated_current_claims=[].
+      Finding 1: externally terminal ACCEPTED/success ACK for (D,k) can be consumed before the visible
+      canonical frontier covers its accepted revision; ACK bookkeeping can retire pending/overlay state
+      and re-enable normal editing, so the ACKed edit disappears from the author-visible document and
+      retyping can create a permanent duplicate. Finding 2: an unresolved acceptance-eligible speculative
+      edit can lose pending, retained, and visible representations simultaneously without same-identity
+      authoritative reconciliation or explicit terminal disposition, because existing lifecycle coverage
+      is conditioned on remaining represented. Minimal repair boundary is an inductive speculative-lifecycle
+      existence-persistence invariant plus an ACCEPTED-consumption transition bridge tying retirement/editing
+      re-enable to visible canonical coverage.'
+    signature: 5c0b6a93e8856d4d6eaba2590e858dadf52e37cbedf741074672c9e95b9aa04a
   composition:
     G0_acked_edit_survives_failover:
       status: machine_checked
