@@ -7706,21 +7706,17 @@ id_allocator:
     T: 3
 assurance:
   specification_coverage:
-    status: gap_found
-    auditor_count: 8
-    rationale: 'Canonical coverage campaign on model signature 5c0b6a93e8856d4d6eaba2590e858dadf52e37cbedf741074672c9e95b9aa04a:
-      four fresh isolated scouts, with fresh checker/challenger pairs for two serious candidates. Both
-      checkers classified BOUNDARY_DEFECT and both challengers returned SURVIVES_GATE with violated_current_claims=[].
-      Finding 1: externally terminal ACCEPTED/success ACK for (D,k) can be consumed before the visible
-      canonical frontier covers its accepted revision; ACK bookkeeping can retire pending/overlay state
-      and re-enable normal editing, so the ACKed edit disappears from the author-visible document and
-      retyping can create a permanent duplicate. Finding 2: an unresolved acceptance-eligible speculative
-      edit can lose pending, retained, and visible representations simultaneously without same-identity
-      authoritative reconciliation or explicit terminal disposition, because existing lifecycle coverage
-      is conditioned on remaining represented. Minimal repair boundary is an inductive speculative-lifecycle
-      existence-persistence invariant plus an ACCEPTED-consumption transition bridge tying retirement/editing
-      re-enable to visible canonical coverage.'
-    signature: 5c0b6a93e8856d4d6eaba2590e858dadf52e37cbedf741074672c9e95b9aa04a
+    status: closed
+    auditor_count: 4
+    rationale: 'Canonical coverage rerun on model signature cededd0a43cd3541fa56ab275ae72d44b69cf316d4472703602732a89e482571
+      after the speculative-lifecycle existence-persistence and accepted-ACK visible-coverage repair (commit
+      59ee05a). Four fresh isolated scouts (end-to-end pipeline, authoritative state/provenance, client
+      observer semantics, all-roots-true execution generator) each returned zero serious candidates; no
+      concrete in-scope all-roots-true counterexample survived, so no checker/challenger gate was triggered.
+      Canonical input hashes were unchanged across the campaign. Non-blocking harness feedback recorded:
+      some document-scoped state symbols lack scope_dimensions annotations, and age-origin terminology
+      could be clarified; neither yielded a safety counterexample. FINAL VERDICT: CLOSED.'
+    signature: cededd0a43cd3541fa56ab275ae72d44b69cf316d4472703602732a89e482571
   composition:
     G0_acked_edit_survives_failover:
       status: machine_checked
