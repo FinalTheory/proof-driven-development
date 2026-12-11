@@ -1094,6 +1094,11 @@ functions:
     - claim:L206_terminal_speculative_lifecycle_is_absorbing
     - claim:L208_externally_rejected_edit_terminalizes_speculative_lifecycle
     - claim:L209_accepted_reconciliation_terminalizes_speculative_lifecycle
+    - contract:speculative_lifecycle_existence_persistence
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L251_unresolved_speculative_lifecycle_representations_persist
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
   retained_speculative_identity_active:
     args:
     - ClientState
@@ -2466,6 +2471,11 @@ functions:
     semantic_anchors:
     - contract:unresolved_pending_blocks_normal_editing
     - claim:L107_client_freezes_speculative_edits_during_resync
+    - contract:speculative_lifecycle_existence_persistence
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L251_unresolved_speculative_lifecycle_representations_persist
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
   normal_editing_can_create_or_apply_new_eligible_edit:
     args:
     - ClientState
@@ -2477,6 +2487,11 @@ functions:
     semantic_anchors:
     - contract:unresolved_pending_blocks_normal_editing
     - claim:L107_client_freezes_speculative_edits_during_resync
+    - contract:speculative_lifecycle_existence_persistence
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L251_unresolved_speculative_lifecycle_representations_persist
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
   recovery_completed:
     args:
     - RecoveryAttempt
@@ -6487,6 +6502,139 @@ functions:
     - claim:L237_foreground_catchup_response_head_binding
     - claim:L238_foreground_catchup_publication_is_exact_replay
     - claim:L239_foreground_catchup_publication_atomic_and_non_regressing
+  normal_speculative_lifecycle_state:
+    args:
+    - ClientState
+    - LogicalEditIdentity
+    returns: Bool
+    catalog_symbols: []
+    meaning: Client state s is a protocol-visible state of the normal current-document client lifecycle or session that created
+      or restored the speculative lifecycle of exact logical edit identity e. It is false for private resync candidates,
+      separately modeled historical-version or rollback viewing, no-document states, and a genuinely new session that did
+      not restore e's lifecycle, even if that session created or restored a different lifecycle.
+    semantic_anchors:
+    - contract:speculative_lifecycle_existence_persistence
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L251_unresolved_speculative_lifecycle_representations_persist
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
+  unresolved_eligible_speculative_lifecycle:
+    args:
+    - ClientState
+    - LogicalEditIdentity
+    returns: Bool
+    catalog_symbols:
+    - client_pending_edits
+    - client_speculative_overlays
+    meaning: Exact logical edit identity e was created in the normal speculative lifecycle and, in state s, remains unresolved,
+      acceptance-eligible, and within the normal retry/reconnect horizon, with no qualifying ending through authoritative reconciliation,
+      visible canonical coverage of e, explicit or equivalent same-identity terminal disposition, or horizon expiry. Classification
+      is determined by creation and absence of a qualifying ending, never by current presence or absence of pending, retained,
+      or visible physical representations; deletion, omission, relabeling, suppression, or terminalized classification alone
+      does not falsify it. An ACCEPTED-observed edit not yet in the visible canonical prefix remains unresolved under this predicate
+      until coverage, disposition, or horizon expiry.
+    semantic_anchors:
+    - contract:speculative_lifecycle_existence_persistence
+    - claim:L251_unresolved_speculative_lifecycle_representations_persist
+    - claim:G12_client_pending_state_tracks_unresolved_edits
+  visible_state_represents_identity_document:
+    args:
+    - ClientState
+    - LogicalEditIdentity
+    returns: Bool
+    catalog_symbols:
+    - client_document_id
+    - document_id
+    meaning: State s is a normal current-document user-visible state representing the document coordinate of exact logical edit
+      identity e. It is false for private resync candidates, historical-version or rollback viewing, no-document states, and
+      states representing another document.
+    semantic_anchors:
+    - contract:speculative_lifecycle_existence_persistence
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L251_unresolved_speculative_lifecycle_representations_persist
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
+  visible_canonical_prefix_contains_acceptance:
+    args:
+    - ClientState
+    - LogicalEditIdentity
+    returns: Bool
+    catalog_symbols:
+    - client_document_id
+    - client_local_document
+    - last_applied_revision
+    - document_id
+    - client_change_id
+    meaning: The normal current-document visible canonical tuple in state s represents the document coordinate of exact logical
+      edit identity e and its canonical prefix through the visible frontier contains canonical acceptance for e. It is false
+      when s represents another document or no document, and for private candidate or historical-version states.
+    semantic_anchors:
+    - contract:speculative_lifecycle_existence_persistence
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L251_unresolved_speculative_lifecycle_representations_persist
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
+  speculative_overlay_explicitly_suppressed:
+    args:
+    - ClientState
+    - LogicalEditIdentity
+    returns: Bool
+    catalog_symbols:
+    - client_speculative_overlays
+    - client_visible_speculative_overlays
+    - client_editing_mode
+    meaning: Exact logical edit identity e is held in an explicit reconciliation or conflict suppression state in client state
+      s, rather than silently omitted. This classification alone does not assert pending or retained existence or an editing
+      block; formulas state those separately where required.
+    semantic_anchors:
+    - contract:speculative_lifecycle_existence_persistence
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L251_unresolved_speculative_lifecycle_representations_persist
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
+  accepted_ack_observed_for_active_speculative_lifecycle:
+    args:
+    - ClientState
+    - LogicalEditIdentity
+    returns: Bool
+    catalog_symbols:
+    - externally_terminal_result
+    - document_id
+    - client_change_id
+    meaning: By state s, the normally participating client that created exact logical edit identity e in its normal speculative
+      lifecycle has observed an externally terminal ACCEPTED result, equivalently a success ACK, for e through the authoritative
+      terminal-result publication boundary, and e had not terminally ended before that observation. Classification persists
+      across restore or restart only within the same lifecycle or session scope that restores pending state.
+    semantic_anchors:
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
+  speculative_lifecycle_within_normal_horizon:
+    args:
+    - ClientState
+    - LogicalEditIdentity
+    returns: Bool
+    catalog_symbols: []
+    meaning: In state s, exact logical edit identity e remains within the normal retry/reconnect eligibility horizon for its
+      speculative lifecycle.
+    semantic_anchors:
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
+  explicit_terminal_disposition_applied:
+    args:
+    - ClientState
+    - LogicalEditIdentity
+    returns: Bool
+    catalog_symbols:
+    - client_terminalized_speculative_lifecycles
+    meaning: By state s, an explicit same-identity abandonment, expiry, conflict or manual-resolution, or equivalent terminal
+      disposition has ended the normal speculative lifecycle of exact logical edit identity e. Mere deletion, omission, relabeling,
+      suppression, or bookkeeping loss does not qualify.
+    semantic_anchors:
+    - contract:accepted_ack_visible_coverage_bridge
+    - claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    - claim:G12_client_pending_state_tracks_unresolved_edits
 assumptions:
   A2_ot_engine_is_correct:
     capability: relational
@@ -6799,6 +6947,8 @@ claims:
     - non_acceptance_terminal_disposition_binding
     - terminal_speculative_lifecycle_closure
     - rejected_terminal_speculative_retirement
+    - speculative_lifecycle_existence_persistence
+    - accepted_ack_visible_coverage_bridge
     capability: relational
     formula:
       and:
@@ -7160,6 +7310,161 @@ claims:
                 args:
                 - var: t
                 - var: e
+      - forall:
+          vars:
+            s: ClientState
+            e: LogicalEditIdentity
+          body:
+            implies:
+            - and:
+              - call:
+                  fn: normal_speculative_lifecycle_state
+                  args:
+                  - var: s
+                  - var: e
+              - call:
+                  fn: unresolved_eligible_speculative_lifecycle
+                  args:
+                  - var: s
+                  - var: e
+            - and:
+              - call:
+                  fn: pending_identity_active
+                  args:
+                  - var: s
+                  - var: e
+              - call:
+                  fn: retained_speculative_identity_active
+                  args:
+                  - var: s
+                  - var: e
+              - not:
+                  call:
+                    fn: terminalized_speculative_identity
+                    args:
+                    - var: s
+                    - var: e
+              - implies:
+                - and:
+                  - call:
+                      fn: visible_state_represents_identity_document
+                      args:
+                      - var: s
+                      - var: e
+                  - not:
+                      call:
+                        fn: visible_canonical_prefix_contains_acceptance
+                        args:
+                        - var: s
+                        - var: e
+                - or:
+                  - call:
+                      fn: visible_speculative_identity_active
+                      args:
+                      - var: s
+                      - var: e
+                  - and:
+                    - call:
+                        fn: speculative_overlay_explicitly_suppressed
+                        args:
+                        - var: s
+                        - var: e
+                    - and:
+                      - not:
+                          call:
+                            fn: identity_document_is_normal_editable
+                            args:
+                            - var: s
+                            - var: e
+                      - not:
+                          call:
+                            fn: normal_editing_can_create_or_apply_new_eligible_edit
+                            args:
+                            - var: s
+                            - var: e
+      - forall:
+          vars:
+            s: ClientState
+            e: LogicalEditIdentity
+          body:
+            implies:
+            - and:
+              - call:
+                  fn: normal_speculative_lifecycle_state
+                  args:
+                  - var: s
+                  - var: e
+              - call:
+                  fn: accepted_ack_observed_for_active_speculative_lifecycle
+                  args:
+                  - var: s
+                  - var: e
+              - call:
+                  fn: speculative_lifecycle_within_normal_horizon
+                  args:
+                  - var: s
+                  - var: e
+              - not:
+                  call:
+                    fn: visible_canonical_prefix_contains_acceptance
+                    args:
+                    - var: s
+                    - var: e
+            - and:
+              - and:
+                - not:
+                    call:
+                      fn: identity_document_is_normal_editable
+                      args:
+                      - var: s
+                      - var: e
+                - not:
+                    call:
+                      fn: normal_editing_can_create_or_apply_new_eligible_edit
+                      args:
+                      - var: s
+                      - var: e
+              - implies:
+                - not:
+                    call:
+                      fn: explicit_terminal_disposition_applied
+                      args:
+                      - var: s
+                      - var: e
+                - and:
+                  - call:
+                      fn: pending_identity_active
+                      args:
+                      - var: s
+                      - var: e
+                  - call:
+                      fn: retained_speculative_identity_active
+                      args:
+                      - var: s
+                      - var: e
+                  - not:
+                      call:
+                        fn: terminalized_speculative_identity
+                        args:
+                        - var: s
+                        - var: e
+                  - implies:
+                    - call:
+                        fn: visible_state_represents_identity_document
+                        args:
+                        - var: s
+                        - var: e
+                    - or:
+                      - call:
+                          fn: visible_speculative_identity_active
+                          args:
+                          - var: s
+                          - var: e
+                      - call:
+                          fn: speculative_overlay_explicitly_suppressed
+                          args:
+                          - var: s
+                          - var: e
   G1_retry_is_logically_exactly_once:
     contracts: []
     capability: relational
@@ -21647,6 +21952,171 @@ claims:
                       args:
                       - var: r2
                       - var: a
+  L251_unresolved_speculative_lifecycle_representations_persist:
+    capability: relational
+    contracts:
+    - speculative_lifecycle_existence_persistence
+    formula:
+      forall:
+        vars:
+          s: ClientState
+          e: LogicalEditIdentity
+        body:
+          implies:
+          - and:
+            - call:
+                fn: normal_speculative_lifecycle_state
+                args:
+                - var: s
+                - var: e
+            - call:
+                fn: unresolved_eligible_speculative_lifecycle
+                args:
+                - var: s
+                - var: e
+          - and:
+            - call:
+                fn: pending_identity_active
+                args:
+                - var: s
+                - var: e
+            - call:
+                fn: retained_speculative_identity_active
+                args:
+                - var: s
+                - var: e
+            - not:
+                call:
+                  fn: terminalized_speculative_identity
+                  args:
+                  - var: s
+                  - var: e
+            - implies:
+              - and:
+                - call:
+                    fn: visible_state_represents_identity_document
+                    args:
+                    - var: s
+                    - var: e
+                - not:
+                    call:
+                      fn: visible_canonical_prefix_contains_acceptance
+                      args:
+                      - var: s
+                      - var: e
+              - or:
+                - call:
+                    fn: visible_speculative_identity_active
+                    args:
+                    - var: s
+                    - var: e
+                - and:
+                  - call:
+                      fn: speculative_overlay_explicitly_suppressed
+                      args:
+                      - var: s
+                      - var: e
+                  - and:
+                    - not:
+                        call:
+                          fn: identity_document_is_normal_editable
+                          args:
+                          - var: s
+                          - var: e
+                    - not:
+                        call:
+                          fn: normal_editing_can_create_or_apply_new_eligible_edit
+                          args:
+                          - var: s
+                          - var: e
+  L252_accepted_ack_retirement_waits_for_visible_canonical_coverage:
+    capability: relational
+    contracts:
+    - accepted_ack_visible_coverage_bridge
+    formula:
+      forall:
+        vars:
+          s: ClientState
+          e: LogicalEditIdentity
+        body:
+          implies:
+          - and:
+            - call:
+                fn: normal_speculative_lifecycle_state
+                args:
+                - var: s
+                - var: e
+            - call:
+                fn: accepted_ack_observed_for_active_speculative_lifecycle
+                args:
+                - var: s
+                - var: e
+            - call:
+                fn: speculative_lifecycle_within_normal_horizon
+                args:
+                - var: s
+                - var: e
+            - not:
+                call:
+                  fn: visible_canonical_prefix_contains_acceptance
+                  args:
+                  - var: s
+                  - var: e
+          - and:
+            - and:
+              - not:
+                  call:
+                    fn: identity_document_is_normal_editable
+                    args:
+                    - var: s
+                    - var: e
+              - not:
+                  call:
+                    fn: normal_editing_can_create_or_apply_new_eligible_edit
+                    args:
+                    - var: s
+                    - var: e
+            - implies:
+              - not:
+                  call:
+                    fn: explicit_terminal_disposition_applied
+                    args:
+                    - var: s
+                    - var: e
+              - and:
+                - call:
+                    fn: pending_identity_active
+                    args:
+                    - var: s
+                    - var: e
+                - call:
+                    fn: retained_speculative_identity_active
+                    args:
+                    - var: s
+                    - var: e
+                - not:
+                    call:
+                      fn: terminalized_speculative_identity
+                      args:
+                      - var: s
+                      - var: e
+                - implies:
+                  - call:
+                      fn: visible_state_represents_identity_document
+                      args:
+                      - var: s
+                      - var: e
+                  - or:
+                    - call:
+                        fn: visible_speculative_identity_active
+                        args:
+                        - var: s
+                        - var: e
+                    - call:
+                        fn: speculative_overlay_explicitly_suppressed
+                        args:
+                        - var: s
+                        - var: e
 contracts:
   client_canonical_frontier_coherence:
     class: state_invariant
@@ -23233,4 +23703,167 @@ contracts:
                           - var: e2
                       - eq:
                         - var: e2
+                        - var: e
+  speculative_lifecycle_existence_persistence:
+    class: state_invariant
+    observation_scope: all_reachable_states
+    formula:
+      forall:
+        vars:
+          s: ClientState
+          e: LogicalEditIdentity
+        body:
+          implies:
+          - and:
+            - call:
+                fn: normal_speculative_lifecycle_state
+                args:
+                - var: s
+                - var: e
+            - call:
+                fn: unresolved_eligible_speculative_lifecycle
+                args:
+                - var: s
+                - var: e
+          - and:
+            - call:
+                fn: pending_identity_active
+                args:
+                - var: s
+                - var: e
+            - call:
+                fn: retained_speculative_identity_active
+                args:
+                - var: s
+                - var: e
+            - not:
+                call:
+                  fn: terminalized_speculative_identity
+                  args:
+                  - var: s
+                  - var: e
+            - implies:
+              - and:
+                - call:
+                    fn: visible_state_represents_identity_document
+                    args:
+                    - var: s
+                    - var: e
+                - not:
+                    call:
+                      fn: visible_canonical_prefix_contains_acceptance
+                      args:
+                      - var: s
+                      - var: e
+              - or:
+                - call:
+                    fn: visible_speculative_identity_active
+                    args:
+                    - var: s
+                    - var: e
+                - and:
+                  - call:
+                      fn: speculative_overlay_explicitly_suppressed
+                      args:
+                      - var: s
+                      - var: e
+                  - and:
+                    - not:
+                        call:
+                          fn: identity_document_is_normal_editable
+                          args:
+                          - var: s
+                          - var: e
+                    - not:
+                        call:
+                          fn: normal_editing_can_create_or_apply_new_eligible_edit
+                          args:
+                          - var: s
+                          - var: e
+  accepted_ack_visible_coverage_bridge:
+    class: state_invariant
+    observation_scope: all_reachable_states
+    formula:
+      forall:
+        vars:
+          s: ClientState
+          e: LogicalEditIdentity
+        body:
+          implies:
+          - and:
+            - call:
+                fn: normal_speculative_lifecycle_state
+                args:
+                - var: s
+                - var: e
+            - call:
+                fn: accepted_ack_observed_for_active_speculative_lifecycle
+                args:
+                - var: s
+                - var: e
+            - call:
+                fn: speculative_lifecycle_within_normal_horizon
+                args:
+                - var: s
+                - var: e
+            - not:
+                call:
+                  fn: visible_canonical_prefix_contains_acceptance
+                  args:
+                  - var: s
+                  - var: e
+          - and:
+            - and:
+              - not:
+                  call:
+                    fn: identity_document_is_normal_editable
+                    args:
+                    - var: s
+                    - var: e
+              - not:
+                  call:
+                    fn: normal_editing_can_create_or_apply_new_eligible_edit
+                    args:
+                    - var: s
+                    - var: e
+            - implies:
+              - not:
+                  call:
+                    fn: explicit_terminal_disposition_applied
+                    args:
+                    - var: s
+                    - var: e
+              - and:
+                - call:
+                    fn: pending_identity_active
+                    args:
+                    - var: s
+                    - var: e
+                - call:
+                    fn: retained_speculative_identity_active
+                    args:
+                    - var: s
+                    - var: e
+                - not:
+                    call:
+                      fn: terminalized_speculative_identity
+                      args:
+                      - var: s
+                      - var: e
+                - implies:
+                  - call:
+                      fn: visible_state_represents_identity_document
+                      args:
+                      - var: s
+                      - var: e
+                  - or:
+                    - call:
+                        fn: visible_speculative_identity_active
+                        args:
+                        - var: s
+                        - var: e
+                    - call:
+                        fn: speculative_overlay_explicitly_suppressed
+                        args:
+                        - var: s
                         - var: e

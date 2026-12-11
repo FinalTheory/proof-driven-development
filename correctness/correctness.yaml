@@ -580,7 +580,7 @@ refinement:
     G12_client_pending_state_tracks_unresolved_edits:
       status: stable
       blocked_by: []
-      signature: 7f81026983a978a9e4cd257a32e8367dd0b74444694ee6acb7b2a0e6a2db291d
+      signature: 087c971a735882a7e89f767f9910e05b8013c2d00aba201e982a69d64473da78
     L156_owner_handoff_installs_fresh_epoch:
       status: stable
       blocked_by: []
@@ -949,6 +949,14 @@ refinement:
       status: stable
       blocked_by: []
       signature: 92954839b396a0acb529e2ec5c4978258b9960d1096cc68821055efb4cdf0fb7
+    L251_unresolved_speculative_lifecycle_representations_persist:
+      status: stable
+      blocked_by: []
+      signature: 638feecd81b605c247b3eb80635bb8264cb29e240f7bddbea21f24694b5d11a8
+    L252_accepted_ack_retirement_waits_for_visible_canonical_coverage:
+      status: stable
+      blocked_by: []
+      signature: 577f63e88d01cbcfbb941395db6e90cfa50da46ca549047fcfcd5a1e921fe25d
 assumptions:
   A2_ot_engine_is_correct:
     statement: Given a canonical committed document prefix through revision N and a raw_edit with
@@ -3679,45 +3687,63 @@ claims:
   G12_client_pending_state_tracks_unresolved_edits:
     statement: "In every reachable client protocol state, pending_edit_identity_provenance, pending_speculative_lifecycle_coverage,
       pending_retirement_acceptance_binding, accepted_terminal_speculative_retirement, non_acceptance_terminal_disposition_binding,
-      terminal_speculative_lifecycle_closure, and rejected_terminal_speculative_retirement hold within
-      each referenced contract's own declared applicability boundary for the normal speculative lifecycle.
-      In particular, accepted_terminal_speculative_retirement retains its normal foreground reconnect/reconciliation
-      publication boundary; whether that published canonical state correctly contains or is provenance-bound
-      to the accepted change remains a separate obligation. For every logical client edit created for
-      document D with client_change_id k that remains unresolved, acceptance-eligible, within the normal
-      retry/reconnect eligibility horizon, and represented in retained speculative state, client_pending_edits
-      contains a matching pending representation bound to the same creation identity (D,k). That binding
-      is preserved across restore, tab/view switching, ACK/retry bookkeeping, reconnect capture, and reconciliation
-      until authoritative reconciliation or an explicit terminal disposition ends the lifecycle. Mere
-      bookkeeping deletion or relabeling cannot resolve the edit. If the edit is retired with authoritative
-      accepted/reconciled semantics, that retirement must derive from canonical acceptance or equivalent
-      authoritative accepted evidence for the exact same full identity (D,k); an acceptance for another
-      document or another client_change_id cannot retire it merely because one identity coordinate matches.
-      When authoritative reconnect/reconciliation for exact identity (D,k) classifies that edit as ACCEPTED
-      at revision r within the published response head H and publishes a reconciled canonical state through
-      H containing that acceptance, accepted_terminal_speculative_retirement requires the same normal
-      speculative lifecycle to end before or atomically with that publication: (D,k) is no longer active
-      in pending, retained speculative, or visible speculative state and is terminalized for terminal_speculative_lifecycle_closure.
-      If the client observes an externally_terminal_result = REJECTED carrying a definitive rejection
-      reason for exact identity (D,k), that observation must before or atomically with the resulting user-visible
-      state terminate the same edit's normal speculative lifecycle through a same-identity non_acceptance_terminal_disposition
-      or equivalent terminal transition, so the edit no longer remains active in pending, retained speculative,
-      or visible speculative state. If the edit is instead retired by expiry, abandonment, conflict/manual
-      resolution, or another explicit non-acceptance terminal disposition, that disposition must itself
-      have been produced for the same logical edit and preserve the exact full identity (D,k) through
-      the destructive retirement path; a disposition for another edit cannot retire this one. Once authoritative
-      reconciliation or an explicit/equivalent terminal disposition ends (D,k)'s normal speculative lifecycle,
-      terminal_speculative_lifecycle_closure makes that terminal state absorbing: the same lifecycle cannot
-      later reappear in pending, retained speculative, or visible speculative state through restore, reactivation,
-      view switching, bookkeeping, or resync/publication. Archival/non-reactivatable state may remain,
-      and a genuinely new user edit receives a new client_change_id."
+      terminal_speculative_lifecycle_closure, rejected_terminal_speculative_retirement, speculative_lifecycle_existence_persistence,
+      and accepted_ack_visible_coverage_bridge hold within each referenced contract's own declared applicability
+      boundary for the normal speculative lifecycle. In particular, accepted_terminal_speculative_retirement
+      retains its normal foreground reconnect/reconciliation publication boundary; whether that published
+      canonical state correctly contains or is provenance-bound to the accepted change remains a separate
+      obligation. For every logical client edit created for document D with client_change_id k that remains
+      unresolved, acceptance-eligible, and within the normal retry/reconnect eligibility horizon, speculative_lifecycle_existence_persistence
+      requires both a matching pending representation in client_pending_edits and a matching retained
+      representation in client_speculative_overlays bound to the same creation identity (D,k), not classified
+      in client_terminalized_speculative_lifecycles, even if a bookkeeping transition attempted to delete
+      or omit those physical representations. That binding is preserved across restore, tab/view switching,
+      ACK/retry bookkeeping, reconnect capture, and reconciliation until authoritative reconciliation
+      or an explicit terminal disposition ends the lifecycle. Mere bookkeeping deletion or relabeling
+      cannot resolve the edit. If the edit is retired with authoritative accepted/reconciled semantics,
+      that retirement must derive from canonical acceptance or equivalent authoritative accepted evidence
+      for the exact same full identity (D,k); an acceptance for another document or another client_change_id
+      cannot retire it merely because one identity coordinate matches. When authoritative reconnect/reconciliation
+      for exact identity (D,k) classifies that edit as ACCEPTED at revision r within the published response
+      head H and publishes a reconciled canonical state through H containing that acceptance, accepted_terminal_speculative_retirement
+      requires the same normal speculative lifecycle to end before or atomically with that publication:
+      (D,k) is no longer active in pending, retained speculative, or visible speculative state and is
+      terminalized for terminal_speculative_lifecycle_closure. If the client observes an externally_terminal_result
+      = REJECTED carrying a definitive rejection reason for exact identity (D,k), that observation must
+      before or atomically with the resulting user-visible state terminate the same edit's normal speculative
+      lifecycle through a same-identity non_acceptance_terminal_disposition or equivalent terminal transition,
+      so the edit no longer remains active in pending, retained speculative, or visible speculative state.
+      If the edit is instead retired by expiry, abandonment, conflict/manual resolution, or another explicit
+      non-acceptance terminal disposition, that disposition must itself have been produced for the same
+      logical edit and preserve the exact full identity (D,k) through the destructive retirement path;
+      a disposition for another edit cannot retire this one. Once authoritative reconciliation or an explicit/equivalent
+      terminal disposition ends (D,k)'s normal speculative lifecycle, terminal_speculative_lifecycle_closure
+      makes that terminal state absorbing: the same lifecycle cannot later reappear in pending, retained
+      speculative, or visible speculative state through restore, reactivation, view switching, bookkeeping,
+      or resync/publication. Archival/non-reactivatable state may remain, and a genuinely new user edit
+      receives a new client_change_id. At a normal current-document user-visible state whose client_document_id
+      is D and whose visible canonical prefix does not yet contain acceptance (D,k), an unresolved eligible
+      edit is either exposed in client_visible_speculative_overlays, in which case this existence-persistence
+      clause alone does not block normal editing, or held in explicit reconciliation/conflict suppression
+      recorded through client_editing_mode, in which case D is not normal-editable and no new acceptance-eligible
+      speculative edit for D can be created or applied. If the client observes an externally_terminal_result
+      = ACCEPTED, equivalently a success ACK, for exact identity (D,k) before the visible canonical prefix
+      represented by client_local_document through last_applied_revision contains acceptance (D,k), accepted_ack_visible_coverage_bridge
+      keeps D non-normal-editable with no new acceptance-eligible speculative edit for D creatable or
+      applicable while the lifecycle remains within the normal horizon; absent an explicit same-identity
+      terminal disposition, pending and retained representations persist and, at a normal current-document
+      user-visible state whose client_document_id is D, the overlay remains exposed in client_visible_speculative_overlays
+      or explicitly suppressed through client_editing_mode. An explicit terminal disposition after that
+      ACCEPTED observation may retire the representations but does not re-enable normal editing for D
+      before visible canonical coverage or horizon expiry."
     source_refs:
       - reconnect_revision_boundary
       - final_architecture
     formal_intent: pending_edit_identity_provenance; pending_speculative_lifecycle_coverage;
       pending_retirement_acceptance_binding; accepted_terminal_speculative_retirement;
       non_acceptance_terminal_disposition_binding; terminal_speculative_lifecycle_closure;
-      rejected_terminal_speculative_retirement
+      rejected_terminal_speculative_retirement; speculative_lifecycle_existence_persistence;
+      accepted_ack_visible_coverage_bridge
     semantic_contracts:
       - pending_edit_identity_provenance
       - pending_speculative_lifecycle_coverage
@@ -3726,6 +3752,8 @@ claims:
       - non_acceptance_terminal_disposition_binding
       - terminal_speculative_lifecycle_closure
       - rejected_terminal_speculative_retirement
+      - speculative_lifecycle_existence_persistence
+      - accepted_ack_visible_coverage_bridge
     depends_on:
       - L154_pending_edit_identity_provenance_is_preserved
       - L155_unresolved_speculative_edit_has_pending_entry
@@ -3735,6 +3763,8 @@ claims:
       - L208_externally_rejected_edit_terminalizes_speculative_lifecycle
       - L209_accepted_reconciliation_terminalizes_speculative_lifecycle
       - L221_bookkeeping_speculative_removal_does_not_resolve_lifecycle
+      - L251_unresolved_speculative_lifecycle_representations_persist
+      - L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
     kind: root
   L156_owner_handoff_installs_fresh_epoch:
     statement: For every authoritative transition from one document-owner generation to a distinct
@@ -6133,6 +6163,105 @@ claims:
             pair. A value-equal acceptance from another execution does not satisfy this check."
           kind: state_machine
     kind: leaf
+  L251_unresolved_speculative_lifecycle_representations_persist:
+    statement: 'speculative_lifecycle_existence_persistence holds as follows. In every protocol-visible
+      state of the normal current-document client lifecycle, every logical edit created in the normal
+      speculative lifecycle that remains unresolved, acceptance-eligible, and within the normal retry/reconnect
+      eligibility horizon, and whose lifecycle has not ended through authoritative reconciliation, visible
+      canonical coverage of its exact acceptance, or an explicit or equivalent same-identity terminal
+      disposition, has both a matching pending representation in client_pending_edits and a matching retained
+      speculative representation in client_speculative_overlays for its exact full identity (document_id=D,
+      client_change_id=k), and is not classified in client_terminalized_speculative_lifecycles. Matching
+      means exact identity matching; preservation of the encoded logical operation is a separate provenance
+      obligation. This existence obligation is determined by lifecycle creation and absence of a qualifying
+      ending, never by whether physical representations currently survive: deletion, omission, relabeling,
+      suppression, or loss of pending, retained, or visible representations, and terminalized classification
+      alone, do not reconcile, resolve, or terminally dispose of the lifecycle. An edit whose acceptance
+      has been observed but is not yet in the visible canonical prefix remains unresolved for this obligation
+      until visible canonical coverage, explicit terminal disposition, or horizon expiry. At a normal
+      current-document user-visible state whose client_document_id is D and whose client_local_document
+      through last_applied_revision does not yet contain canonical acceptance (D,k), the edit is either
+      exposed in client_visible_speculative_overlays or held in an explicit reconciliation/conflict suppression
+      state while its pending and retained representations persist, client_editing_mode is not normal-editable
+      for D, and no new acceptance-eligible speculative edit for D can be created or applied. Private
+      resync candidates, separately modeled historical-version/rollback viewing, and a genuinely new session
+      that did not restore this edit''s lifecycle are outside this state scope.'
+    source_refs:
+      - reconnect_revision_boundary
+      - final_architecture
+    mechanisms:
+      - client_document_scoped_speculative_state
+      - catchup_protocol
+    semantic_contracts:
+      - speculative_lifecycle_existence_persistence
+    formal_intent: speculative_lifecycle_existence_persistence
+    verification:
+      verifiers:
+        - kind: state_machine
+          intent: Explore optimistic-edit creation, request uncertainty, ACK/retry bookkeeping,
+            restore, tab/view switching, suppression, reconnect, reconciliation, conflict entry,
+            expiry, abandonment, and attempted simultaneous pending/retained/visible deletion. While
+            the semantic lifecycle remains unresolved, eligible, and within horizon, require
+            matching pending and retained representations and D-visible exposure or explicit
+            suppression with editing blocked.
+        - kind: control_flow
+          intent: Enumerate every removal path for client_pending_edits,
+            client_speculative_overlays, and client_visible_speculative_overlays and require removal
+            before visible canonical coverage to be justified only by authoritative reconciliation
+            or an explicit same-identity terminal disposition; bookkeeping deletion, relabeling,
+            omission, or suppression alone must not end the lifecycle.
+    kind: leaf
+  L252_accepted_ack_retirement_waits_for_visible_canonical_coverage:
+    statement: accepted_ack_visible_coverage_bridge holds as follows. In every protocol-visible
+      state of the normal current-document client lifecycle, after a normally participating client
+      has observed an externally_terminal_result = ACCEPTED, equivalently a success ACK, through the
+      authoritative terminal-result publication boundary for its own normal speculative logical edit
+      with exact full identity (document_id=D, client_change_id=k) that had not terminally ended
+      before that observation, while the lifecycle remains within the normal retry/reconnect
+      eligibility horizon and the visible canonical prefix represented by client_local_document
+      through last_applied_revision does not yet contain canonical acceptance (D,k), document D is
+      not normal-editable and no new acceptance-eligible speculative edit for D can be created or
+      applied, regardless of which document is currently visible. Unless an explicit same-identity
+      terminal disposition has ended the lifecycle, matching representations remain in
+      client_pending_edits and client_speculative_overlays and (D,k) is not classified in
+      client_terminalized_speculative_lifecycles; at a normal current-document user-visible state
+      whose client_document_id is D, the matching overlay is either exposed in
+      client_visible_speculative_overlays or held in an explicit reconciliation/conflict suppression
+      state recorded through client_editing_mode. An explicit abandonment, expiry,
+      conflict/manual-resolution, or equivalent same-identity terminal disposition after the
+      ACCEPTED observation may retire the pending, retained, and visible representations, but it
+      does not re-enable normal editing for D before visible canonical coverage of (D,k) or horizon
+      expiry. ACK bookkeeping, delayed live delivery, and broadcast exclusion of the author do not
+      create an exception. Private resync candidates, separately modeled historical-version/rollback
+      viewing, and a genuinely new session that did not restore the lifecycle are outside this state
+      scope; restore or restart within the same lifecycle that restores pending state preserves this
+      obligation.
+    source_refs:
+      - reconnect_revision_boundary
+      - final_architecture
+    mechanisms:
+      - client_document_scoped_speculative_state
+      - catchup_protocol
+    semantic_contracts:
+      - accepted_ack_visible_coverage_bridge
+    formal_intent: accepted_ack_visible_coverage_bridge
+    verification:
+      verifiers:
+        - kind: state_machine
+          intent: Deliver an authoritative ACCEPTED/success ACK for an active speculative edit
+            before live delivery or visible canonical coverage, including delayed delivery,
+            broadcast exclusion of the author, document switching, restore/restart restoring pending
+            state, suppression, and explicit abandonment/expiry/conflict disposition. Require D
+            editing to remain blocked and, absent explicit disposition, pending/retained persistence
+            with D-visible exposure or explicit suppression until visible canonical coverage or
+            horizon expiry.
+        - kind: control_flow
+          intent: Trace every ACK-consumption and lifecycle-retirement path and require retirement
+            plus normal-editing re-enable to be dominated by or atomically coupled to a user-visible
+            canonical publication containing the exact acceptance, unless horizon expiry has ended
+            the bridge obligation; explicit disposition may retire representations only while the D
+            editing block remains.
+    kind: leaf
 catalog:
   terms:
     logical_client_edit:
@@ -7469,6 +7598,99 @@ catalog:
         - Does not itself prove that a terminalized lifecycle can never reactivate;
           terminal_speculative_lifecycle_closure is the separate absorbing invariant.
       automation_reusable: true
+    speculative_lifecycle_existence_persistence:
+      class: state_invariant
+      definition: "In every protocol-visible state of the normal current-document client lifecycle, every
+        logical edit created in the normal speculative lifecycle that remains unresolved, acceptance-eligible,
+        and within the normal retry/reconnect eligibility horizon, and whose lifecycle has not ended through
+        authoritative reconciliation, visible canonical coverage of its exact acceptance, or an explicit
+        or equivalent same-identity terminal disposition, has both a matching pending representation in
+        client_pending_edits and a matching retained speculative representation in client_speculative_overlays
+        for its exact full identity (document_id=D, client_change_id=k), and is not classified in client_terminalized_speculative_lifecycles.
+        Matching means exact identity matching; preservation of the encoded logical operation is a separate
+        provenance obligation. This existence obligation is determined by lifecycle creation and absence
+        of a qualifying ending, never by whether physical representations currently survive: deletion,
+        omission, relabeling, suppression, or loss of pending, retained, or visible representations, and
+        terminalized classification alone, do not reconcile, resolve, or terminally dispose of the lifecycle.
+        An edit whose acceptance has been observed but is not yet in the visible canonical prefix remains
+        unresolved for this obligation until visible canonical coverage, explicit terminal disposition,
+        or horizon expiry. At a normal current-document user-visible state whose client_document_id is
+        D and whose client_local_document through last_applied_revision does not yet contain canonical
+        acceptance (D,k), the edit is either exposed in client_visible_speculative_overlays or held in
+        an explicit reconciliation/conflict suppression state while its pending and retained representations
+        persist, client_editing_mode is not normal-editable for D, and no new acceptance-eligible speculative
+        edit for D can be created or applied. Private resync candidates, separately modeled historical-version/rollback
+        viewing, and a genuinely new session that did not restore this edit's lifecycle are outside this
+        state scope."
+      state_symbols:
+        - client_pending_edits
+        - client_speculative_overlays
+        - client_terminalized_speculative_lifecycles
+        - client_document_id
+        - document_id
+        - client_local_document
+        - last_applied_revision
+        - client_change_id
+        - client_visible_speculative_overlays
+        - client_editing_mode
+      observation_scope: all_reachable_states
+      excludes:
+        - Does not require eventual reconciliation, automatic client-side OT/rebase, or eventual
+          editability.
+        - After the normal eligibility horizon expires, explicit expiry, conflict/manual resolution,
+          or abandonment may terminate the normal speculative lifecycle.
+        - Does not require exposure while another document is visible or in separately modeled
+          historical-version/rollback viewing.
+        - Archival or non-reactivatable state may remain after a qualifying terminal disposition.
+      automation_reusable: true
+    accepted_ack_visible_coverage_bridge:
+      class: state_invariant
+      definition: In every protocol-visible state of the normal current-document client lifecycle,
+        after a normally participating client has observed an externally_terminal_result = ACCEPTED,
+        equivalently a success ACK, through the authoritative terminal-result publication boundary
+        for its own normal speculative logical edit with exact full identity (document_id=D,
+        client_change_id=k) that had not terminally ended before that observation, while the
+        lifecycle remains within the normal retry/reconnect eligibility horizon and the visible
+        canonical prefix represented by client_local_document through last_applied_revision does not
+        yet contain canonical acceptance (D,k), document D is not normal-editable and no new
+        acceptance-eligible speculative edit for D can be created or applied, regardless of which
+        document is currently visible. Unless an explicit same-identity terminal disposition has
+        ended the lifecycle, matching representations remain in client_pending_edits and
+        client_speculative_overlays and (D,k) is not classified in
+        client_terminalized_speculative_lifecycles; at a normal current-document user-visible state
+        whose client_document_id is D, the matching overlay is either exposed in
+        client_visible_speculative_overlays or held in an explicit reconciliation/conflict
+        suppression state recorded through client_editing_mode. An explicit abandonment, expiry,
+        conflict/manual-resolution, or equivalent same-identity terminal disposition after the
+        ACCEPTED observation may retire the pending, retained, and visible representations, but it
+        does not re-enable normal editing for D before visible canonical coverage of (D,k) or
+        horizon expiry. ACK bookkeeping, delayed live delivery, and broadcast exclusion of the
+        author do not create an exception. Private resync candidates, separately modeled
+        historical-version/rollback viewing, and a genuinely new session that did not restore the
+        lifecycle are outside this state scope; restore or restart within the same lifecycle that
+        restores pending state preserves this obligation.
+      state_symbols:
+        - client_pending_edits
+        - client_speculative_overlays
+        - client_terminalized_speculative_lifecycles
+        - client_document_id
+        - document_id
+        - client_local_document
+        - last_applied_revision
+        - client_change_id
+        - client_visible_speculative_overlays
+        - client_editing_mode
+        - externally_terminal_result
+      observation_scope: all_reachable_states
+      excludes:
+        - Does not require an ACCEPTED result, success ACK, live delivery, or visible canonical
+          coverage eventually to arrive.
+        - Does not prove that the ACCEPTED observation was correctly produced or provenance-bound;
+          those are separate obligations.
+        - Does not require exposure while another document is visible, but the D editing block and,
+          absent explicit terminal disposition, pending and retained persistence still apply.
+        - Horizon expiry ends this bridge obligation under the existing normal eligibility boundary.
+      automation_reusable: true
   scope_dimensions:
     document:
       description: Collaborative document/resource namespace; document-scoped authority, history,
@@ -7479,7 +7701,7 @@ id_allocator:
     A: 7
     G: 13
     C: 49
-    L: 251
+    L: 253
     D: 15
     T: 3
 assurance:
@@ -7763,10 +7985,13 @@ assurance:
       signature: 75a66df41079dea21773f0ae0ad3f088642f647786a4ce07b8ad0c87085492be
     G12_client_pending_state_tracks_unresolved_edits:
       status: machine_checked
-      rationale: 'symbolic-compose ENTAILED (solver unsat) over TRUSTED premise translations. Premise-ablation
-        diagnostics (not a soundness gate): all 8 premises (L154, L155, L158, L203, L206, L208, L209,
-        L221) individually load-bearing; no redundancy.'
-      signature: 500c4959498adbb7cf76a2b50f9321e4bbae185b7b1fa053bd36bdd92d13ab00
+      rationale: 'Composition ENTAILED (solver unsat, signature 9c2b3da1f95eaf2820312395df641ab0542337032c3d8a9ad7d8db34fa009502).
+        Ablation: removing any one of the ten direct premises (L154, L155, L158, L203, L206, L208, L209,
+        L221, L251, L252) yields a counterexample, so every premise is machine-necessary, including L221
+        which the natural-language proof audit judged redundant given L155 and L251; registration follows
+        the machine result. New premises L251 and L252 close the two speculative-lifecycle existence-persistence
+        gaps found by the 2026-12-10 coverage campaign.'
+      signature: 9c2b3da1f95eaf2820312395df641ab0542337032c3d8a9ad7d8db34fa009502
     C40_terminal_outcome_is_single_valued_per_idempotency_key:
       status: machine_checked
       rationale: 'symbolic-compose ENTAILED (solver unsat) over TRUSTED premise translations, on the D5
@@ -8153,6 +8378,10 @@ assurance:
     L249_lifecycle_resume_authoritative_reconstruction:
       status: planned
     L250_published_accepted_terminal_atomic_creation_pair:
+      status: planned
+    L251_unresolved_speculative_lifecycle_representations_persist:
+      status: planned
+    L252_accepted_ack_retirement_waits_for_visible_canonical_coverage:
       status: planned
 formalization:
   claims:
@@ -8542,6 +8771,10 @@ formalization:
       mode: symbolic
     L250_published_accepted_terminal_atomic_creation_pair:
       mode: symbolic
+    L251_unresolved_speculative_lifecycle_representations_persist:
+      mode: symbolic
+    L252_accepted_ack_retirement_waits_for_visible_canonical_coverage:
+      mode: symbolic
   assumptions:
     A2_ot_engine_is_correct:
       mode: symbolic
@@ -8631,4 +8864,8 @@ formalization:
     rejected_terminal_speculative_retirement:
       mode: symbolic
     accepted_terminal_speculative_retirement:
+      mode: symbolic
+    speculative_lifecycle_existence_persistence:
+      mode: symbolic
+    accepted_ack_visible_coverage_bridge:
       mode: symbolic

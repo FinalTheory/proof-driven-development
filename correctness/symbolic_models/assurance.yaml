@@ -1510,109 +1510,156 @@ records:
   claim:G12_client_pending_state_tracks_unresolved_edits:
     kind: claim
     subject_id: G12_client_pending_state_tracks_unresolved_edits
-    subject_signature: 01f10b3aec40af65b949a24d7b761d985e51691299d8246576f502fcd7e30ae4
+    subject_signature: 7160f706197e15470388eced0b86fefd844ea220c46bac3a096b260d90ee467f
     roundtrip:
-      subject_signature: 01f10b3aec40af65b949a24d7b761d985e51691299d8246576f502fcd7e30ae4
+      subject_signature: 7160f706197e15470388eced0b86fefd844ea220c46bac3a096b260d90ee467f
       status: TRANSLATED
-      natural_language: 'The proposition is the conjunction of all of the following clauses, with the referenced semantic
-        contracts supplying only canonical vocabulary and relations and their entire formulas not implicitly conjoined. (1)
-        For every client state s and logical edit identity e, if s is reachable under the normal client protocol, e remains
-        active in client_pending_edits in s, and e is still within the same logical edit''s normal speculative lifecycle in
-        s, where that lifecycle scope ends when the protocol boundary explicitly expires, conflict/manual-resolves, abandons,
-        authoritatively reconciles, or otherwise terminally disposes that logical edit and a stale physical pending entry
-        left behind after such a boundary does not make the lifecycle active again, then the pending representation active
-        for e in s remains bound to that logical edit''s creation identity, preserving both document_id and client_change_id
-        rather than being relabeled or cross-bound. (2) For every reachable client state s and overlay o, if in s o represents
-        an unresolved acceptance-eligible logical edit within the normal retry/reconnect horizon that remains retained, then
-        the logical edit identity represented by o remains active in client_pending_edits in s. (3) For every reachable client
-        state s and overlay o, if s reflects retirement of pending edit o with authoritative accepted/reconciled semantics,
+      natural_language: 'All of the following hold conjunctively. (1) For every client state s and logical edit identity e,
+        if s is reachable under the normal client protocol, including through restore, view switching, bookkeeping, reconnect/resync,
+        publication, and explicit terminal disposition, with impossible states excluded, and exact identity e remains active
+        in client_pending_edits in s, and e is still within the same logical edit''s normal speculative lifecycle in s, where
+        that scope ends when the protocol boundary explicitly expires, conflict/manual-resolves, abandons, authoritatively
+        reconciles, or otherwise terminally disposes that logical edit, a stale physical pending entry left after such a boundary
+        does not reactivate the lifecycle, and this lifecycle classification is independent of whether pending bookkeeping
+        is present, then the pending representation active for exact identity e in s remains bound to that logical edit''s
+        creation identity, preserving both document_id and client_change_id rather than being relabeled or cross-bound. (2)
+        For every client state s and overlay token o, if s is reachable as just described and o represents in s an unresolved
+        acceptance-eligible logical edit within the normal retry/reconnect horizon that remains retained, then the logical
+        edit identity represented by o remains active in client_pending_edits in s. (3) For every client state s and overlay
+        token o, if s is reachable and s reflects retirement of pending edit o with authoritative accepted/reconciled semantics,
         then that acceptance-based retirement is derived from canonical acceptance or equivalent authoritative accepted evidence
-        for the exact same full identity, and mere co-presence of matching evidence is insufficient if some unrelated source
-        actually caused the retirement. (4) For every reachable client state s and logical edit identity e, if s results from
-        retirement of e''s normal speculative lifecycle with authoritative accepted/reconciled semantics, classifying an accepted-semantics
-        retirement boundary that has already occurred and not asserting that such retirement, reconciliation, publication,
-        or delivery eventually occurs, then the authoritative accepted/reconciled-semantics retirement of e in s is actually
-        derived from canonical acceptance or equivalent authoritative accepted evidence for that same full document_id plus
-        client_change_id identity, and mere co-presence of matching evidence is insufficient if some unrelated acceptance
+        for the exact same full document_id plus client_change_id identity; mere co-presence of matching evidence is insufficient
+        if an unrelated source actually caused the retirement. (4) For every client state s and logical edit identity e, if
+        s is reachable and s results from retirement of exact identity e''s normal speculative lifecycle with authoritative
+        accepted/reconciled semantics, where this classifies an accepted-semantics retirement boundary that has already occurred
+        and does not assert that retirement, reconciliation, publication, or delivery eventually occurs, then that retirement
+        is actually derived from canonical acceptance or equivalent authoritative accepted evidence for the same full document_id
+        plus client_change_id identity; mere co-presence of matching evidence is insufficient if some unrelated acceptance
         source caused the retirement. (5) For every client state s and logical edit identity e, if s is exactly the user-visible
         state atomically exposed by a normal foreground reconnect/reconciliation publication through response head H after
-        the authoritative reconciliation result classified e as ACCEPTED at canonical revision r with r <= H, so predicates
-        over s hold at that publication boundary and not only after a later cleanup transition, and this condition by itself
-        does not require that the published canonical state correctly contains or is provenance-bound to that acceptance,
-        then in s e is not active in client_pending_edits, s retains no normal-lifecycle speculative representation for e,
-        s exposes no normal-lifecycle speculative representation for e, and e is classified as a terminalized normal speculative
-        lifecycle. (6) For every protocol transition t and logical edit identity e, if t occurs on a reachable execution of
-        the normal client speculative lifecycle and t uses a non_acceptance_terminal_disposition to terminally retire the
-        normal speculative lifecycle of e, then the non-acceptance terminal disposition consumed by t was produced for the
-        same logical edit e and preserves e''s full document_id plus client_change_id identity through routing, bookkeeping,
-        and the destructive retirement sink. (7) Both of the following hold: (7a) for every reachable client state s and logical
-        edit identity e, if e is classified as terminalized normal speculative lifecycle in s, then in s e is not active in
-        client_pending_edits, is not retained as a normal-lifecycle speculative representation, and is not visible as a normal-lifecycle
-        speculative representation, and for e = (D, k) every later user operation that actually occurs for that same document
-        D in the continuing normal client history is a genuinely new logical edit rather than a continuation, retry, restore,
-        or reactivation of e and uses a client_change_id different from k, vacuously true if no such later operation for D
-        occurs, with no cross-document change-id restriction, no physical-deletion or tombstone requirement, and no liveness
-        or eventual-operation obligation; and (7b) for every earlier client state, later client state, and logical edit identity
-        e, if both states are reachable, the later state is reachable after the earlier state by one or more client-protocol
-        transitions for the continuing client lifecycle/history including restore/reactivation, view switching, bookkeeping,
-        reconnect/resync, or publication transitions, and e is terminalized in the earlier state, then e is terminalized in
-        the later state and in the later state e is not active in client_pending_edits, is not retained as a normal-lifecycle
-        speculative representation, and is not visible as a normal-lifecycle speculative representation. (8) For every client
-        state s and logical edit identity e, if s is exactly the resulting user-visible state published at, or atomically
-        with, the authoritative terminal-result publication boundary through which the normally participating client observes
-        an authoritative externally terminal definitive REJECTED result carrying a definitive rejection reason for e, where
-        the published terminal result has already linearized before exposure through that boundary, classifying only that
-        resulting publication-boundary state, false for later states that merely remember or follow an earlier rejection observation,
-        and not covering knowledge of an authoritative result obtained through some other path, then the definitive REJECTED
-        observation represented by s causes or atomically applies a same-identity non_acceptance_terminal_disposition, or
-        an equivalent terminal lifecycle transition, for e, with that terminalizing effect already taken effect before or
-        atomically with s, a transition merely scheduled to occur after s not satisfying this and a lifecycle terminalized
-        earlier for an unrelated reason not satisfying this, and in s e is not active in client_pending_edits, is not retained
-        as a normal-lifecycle speculative representation, is not visible as a normal-lifecycle speculative representation,
-        and is classified as terminalized. (9) For every reachable client state s and logical edit identity e, if s results
-        from authoritative same-full-identity reconciliation that actually ends e''s normal speculative lifecycle, regardless
-        of whether a foreground publication occurred, classifying an already-occurring authoritative reconciliation boundary
-        and not asserting that reconciliation, terminalization, publication, or delivery eventually occurs, then in s e is
-        not active in client_pending_edits, is not retained as a normal-lifecycle speculative representation, is not visible
-        as a normal-lifecycle speculative representation, and is classified as terminalized. (10) For every protocol transition
-        t and logical edit identity e, if t occurs on a reachable execution of the normal client speculative lifecycle and
-        t performs bookkeeping deletion, relabeling, or loss of pending/retained speculative representation for e without
-        authoritative reconciliation and without an explicit/equivalent terminal disposition that ends e''s normal speculative
-        lifecycle, being bookkeeping-only with respect to e, not requiring t to do nothing else and allowing t to perform
-        other actions provided none of them authoritatively reconciles e or terminally disposes of e''s lifecycle, then t
-        does not classify, justify, or semantically treat e as resolved or terminalized and e remains unresolved in protocol
-        semantics even if the physical bookkeeping representations were dropped. (11) For every protocol transition t and
-        logical edit identity e, if t occurs on a reachable execution of the normal client speculative lifecycle and t uses
-        a non_acceptance_terminal_disposition to terminally retire the normal speculative lifecycle of e, then t establishes,
-        before or atomically with the destructive retirement, that e''s normal speculative lifecycle is terminalized in the
-        resulting reachable client state and no longer active in pending, retained speculative, or visible speculative state,
-        so terminal speculative lifecycle closure applies to every later reachable state.'
+        the authoritative reconciliation result classified exact identity e as ACCEPTED at canonical revision r with r <=
+        H, so predicates over s hold at that publication boundary and not only after later cleanup, and this condition by
+        itself does not require the published canonical state correctly to contain or be provenance-bound to that acceptance,
+        acceptance identity/provenance and response-head correctness being separate obligations, then in s exact identity
+        e is not active in client_pending_edits, s does not retain a normal-lifecycle speculative representation for e, s
+        does not expose a normal-lifecycle speculative representation for e, and e is classified in s as a terminalized normal
+        speculative lifecycle. (6) For every protocol transition t and logical edit identity e, if t occurs on a reachable
+        execution of the normal client speculative lifecycle, impossible transitions and transitions outside that lifecycle
+        being excluded, and t uses a non_acceptance_terminal_disposition to terminally retire e''s normal speculative lifecycle,
+        then the non-acceptance terminal disposition consumed by t was produced for the same logical edit e and preserves
+        e''s full document_id plus client_change_id identity through routing, bookkeeping, and the destructive retirement
+        sink. (7a) For every client state s and logical edit identity e, if s is reachable and e is classified in s as a terminalized
+        normal speculative lifecycle, then e is not active in client_pending_edits in s, s retains no normal-lifecycle speculative
+        representation for e, s exposes no normal-lifecycle speculative representation for e, and, writing e=(D,k), every
+        later user operation that actually occurs for that same document D in the continuing normal client history is a genuinely
+        new logical edit rather than a continuation, retry, restore, or reactivation of e and uses a client_change_id different
+        from k; if no later user operation for D occurs this last condition is vacuously true, and it imposes no cross-document
+        change-id restriction, no physical-deletion or tombstone requirement, and no liveness or eventual-operation obligation.
+        (7b) For every earlier client state, later client state, and logical edit identity e, if both states are reachable,
+        the later state is reachable after the earlier state by one or more client-protocol transitions for the continuing
+        client lifecycle/history, including restore/reactivation, view switching, bookkeeping, reconnect/resync, or publication
+        transitions, and e is classified as terminalized in the earlier state, then e is also classified as terminalized in
+        the later state, e is not active in client_pending_edits in the later state, the later state retains no normal-lifecycle
+        speculative representation for e, and the later state exposes no normal-lifecycle speculative representation for e.
+        (8) For every client state s and logical edit identity e, if s is exactly the resulting user-visible state published
+        at, or atomically with, the authoritative terminal-result publication boundary through which the normally participating
+        client observes an authoritative externally terminal definitive REJECTED result carrying a definitive rejection reason
+        for exact identity e, the published terminal result having already linearized before exposure through that boundary,
+        this classifying only that resulting publication-boundary state, being false for later states that merely remember
+        or follow an earlier rejection observation, and not covering knowledge of an authoritative result obtained through
+        another path, then the definitive REJECTED observation represented by visible state s causes or atomically applies
+        a same-identity non_acceptance_terminal_disposition, or an equivalent terminal lifecycle transition, for exact identity
+        e, with that terminalizing effect already in effect before or atomically with s, a merely later-scheduled transition
+        not satisfying this and an earlier unrelated terminalization not satisfying this; e is not active in client_pending_edits
+        in s; s retains no normal-lifecycle speculative representation for e; s exposes no normal-lifecycle speculative representation
+        for e; and e is classified as terminalized in s. (9) For every client state s and logical edit identity e, if s is
+        reachable and s results from authoritative same-full-identity reconciliation that actually ends exact identity e''s
+        normal speculative lifecycle, regardless of whether a foreground publication occurred, this classifying an already-occurring
+        authoritative reconciliation boundary and not asserting that reconciliation, terminalization, publication, or delivery
+        eventually occurs, then e is not active in client_pending_edits in s, s retains no normal-lifecycle speculative representation
+        for e, s exposes no normal-lifecycle speculative representation for e, and e is classified as terminalized in s. (10)
+        For every protocol transition t and logical edit identity e, if t is reachable as in clause (6) and t performs bookkeeping
+        deletion, relabeling, or loss of pending/retained speculative representation for exact identity e without authoritative
+        reconciliation and without an explicit or equivalent terminal disposition ending e''s normal speculative lifecycle,
+        the removal being bookkeeping-only with respect to e even if t also performs other actions provided none authoritatively
+        reconciles e or terminally disposes of e''s lifecycle, then t does not classify, justify, or semantically treat exact
+        identity e as resolved or terminalized, and e remains unresolved in protocol semantics even if the physical bookkeeping
+        representations were dropped. (11) For every protocol transition t and logical edit identity e, if t is reachable
+        as in clause (6) and t uses a non_acceptance_terminal_disposition to terminally retire e''s normal speculative lifecycle,
+        then t establishes, before or atomically with the destructive retirement, that exact identity e''s normal speculative
+        lifecycle is terminalized in the resulting reachable client state and no longer active in pending, retained speculative,
+        or visible speculative state, so terminal speculative lifecycle closure applies to every later reachable state. (12)
+        For every client state s and logical edit identity e, if s is a protocol-visible state of the normal current-document
+        client lifecycle or session that created or restored e''s speculative lifecycle, this being false for private resync
+        candidates, separately modeled historical-version or rollback viewing, no-document states, and a genuinely new session
+        that did not restore e''s lifecycle even if it created or restored a different lifecycle, and exact identity e was
+        created in the normal speculative lifecycle and in s remains unresolved, acceptance-eligible, and within the normal
+        retry/reconnect horizon, with no qualifying ending through authoritative reconciliation, visible canonical coverage
+        of e, explicit or equivalent same-identity terminal disposition, or horizon expiry, this classification being determined
+        by creation and absence of a qualifying ending and never by current presence or absence of pending, retained, or visible
+        physical representations, deletion, omission, relabeling, suppression, or terminalized classification alone not falsifying
+        it, and an ACCEPTED-observed edit not yet in the visible canonical prefix remaining unresolved under this condition
+        until coverage, disposition, or horizon expiry, then exact identity e is active in client_pending_edits in s, s retains
+        a normal-lifecycle speculative representation for e, e is not classified as terminalized in s, and additionally, if
+        s is a normal current-document user-visible state representing e''s document coordinate, false for private resync
+        candidates, historical-version or rollback viewing, no-document states, and states representing another document,
+        and it is not the case that the normal current-document visible canonical tuple in s represents e''s document coordinate
+        with its canonical prefix through the visible frontier containing canonical acceptance for e, that acceptance-containment
+        condition being false when s represents another document or no document and for private candidate or historical-version
+        states, then either s exposes a normal-lifecycle speculative representation for e, or both of the following hold:
+        exact identity e is held in s in an explicit reconciliation or conflict suppression state rather than silently omitted,
+        that classification alone not asserting pending or retained existence or an editing block, and both client_editing_mode
+        in s is not normal-editable for the document identified by e''s document coordinate, this observing the editing mode
+        independently of whether any edit-producing transition is enabled or executed, and no permitted normal editing transition
+        from s can create or apply a new acceptance-eligible speculative edit for the same document as e, creation and application
+        both being included, the new edit not needing to have identity e, this observing transition availability independently
+        of the editing-mode label and not requiring the transition actually to be selected or executed. (13) For every client
+        state s and logical edit identity e, if s is a protocol-visible state of the normal current-document client lifecycle
+        or session that created or restored e''s speculative lifecycle, with the same exclusions as in clause (12), and by
+        state s the normally participating client that created exact identity e in its normal speculative lifecycle has observed
+        an externally terminal ACCEPTED result, equivalently a success ACK, for e through the authoritative terminal-result
+        publication boundary, e not having terminally ended before that observation, this classification persisting across
+        restore or restart only within the same lifecycle or session scope that restores pending state, and in s exact identity
+        e remains within the normal retry/reconnect eligibility horizon for its speculative lifecycle, and it is not the case
+        that the normal current-document visible canonical tuple in s represents e''s document coordinate with its canonical
+        prefix through the visible frontier containing canonical acceptance for e, with the same falsity conditions as in
+        clause (12), then both of the following hold: first, client_editing_mode in s is not normal-editable for the document
+        identified by e''s document coordinate, observing the mode independently of whether any edit-producing transition
+        is enabled or executed, and no permitted normal editing transition from s can create or apply a new acceptance-eligible
+        speculative edit for the same document as e, with creation and application both included, the new edit not needing
+        identity e, transition availability being observed independently of the editing-mode label, and actual selection or
+        execution not being required; and second, if it is not the case that by state s an explicit same-identity abandonment,
+        expiry, conflict or manual-resolution, or equivalent terminal disposition has ended e''s normal speculative lifecycle,
+        mere deletion, omission, relabeling, suppression, or bookkeeping loss not qualifying as such a disposition, then exact
+        identity e is active in client_pending_edits in s, s retains a normal-lifecycle speculative representation for e,
+        e is not classified as terminalized in s, and if s is a normal current-document user-visible state representing e''s
+        document coordinate, with the same exclusions as in clause (12), then either s exposes a normal-lifecycle speculative
+        representation for e or exact identity e is held in s in an explicit reconciliation or conflict suppression state
+        rather than silently omitted, that classification alone not asserting pending or retained existence or an editing
+        block.'
       ambiguities: []
     direct_reviews:
       weakening:
-        subject_signature: 01f10b3aec40af65b949a24d7b761d985e51691299d8246576f502fcd7e30ae4
+        subject_signature: 7160f706197e15470388eced0b86fefd844ea220c46bac3a096b260d90ee467f
         verdict: EQUIVALENT
-        reason: The formula preserves the identity binding, lifecycle coverage, acceptance and non-acceptance provenance,
-          publication-boundary retirement for ACCEPTED and REJECTED, bookkeeping non-resolution, and absorbing terminal closure
-          with fresh later edits, under the same reachable-state and applicability guards.
+        reason: The formula preserves the statement's identity coordinates, applicability boundaries, provenance requirements,
+          existence persistence, accepted and rejected retirement obligations, terminal closure, visible-or-suppressed alternatives,
+          editing blocks, and ACK-to-visible-coverage bridge without omitting or adding a material requirement.
         differences: []
       strengthening:
-        subject_signature: 01f10b3aec40af65b949a24d7b761d985e51691299d8246576f502fcd7e30ae4
+        subject_signature: 7160f706197e15470388eced0b86fefd844ea220c46bac3a096b260d90ee467f
         verdict: EQUIVALENT
-        reason: 'All conjuncts preserve the claim''s boundaries: provenance and coverage are guarded by reachable, unresolved,
-          acceptance-eligible, retained edits within the normal lifecycle; acceptance-based and non-acceptance retirements
-          require exact full (D,k) provenance; accepted and rejected terminalization are evaluated at their publication boundaries
-          with removal from pending, retained, and visible speculative state; closure is absorbing over later reachable states
-          with later edits treated as fresh; and bookkeeping-only removal does not resolve the lifecycle. The helper predicates
-          add no containing, provenance, cardinality, or cross-boundary obligation beyond the source.'
+        reason: The formula preserves the claim's identity coordinates, applicability boundaries, provenance bindings, existence
+          persistence, accepted and rejected retirement conditions, terminal closure, visible-overlay or suppression alternatives,
+          editing blocks, and accepted-ACK bridge without adding or omitting a material requirement.
         differences: []
     roundtrip_reviews:
       balanced:
-        subject_signature: 01f10b3aec40af65b949a24d7b761d985e51691299d8246576f502fcd7e30ae4
+        subject_signature: 7160f706197e15470388eced0b86fefd844ea220c46bac3a096b260d90ee467f
         verdict: EQUIVALENT
-        reason: The round-trip rendering preserves the original's quantifiers, exact (D,k) identity and provenance direction,
-          applicability and publication boundaries, causal derivation requirements, and absorbing terminal closure, without
-          adding or omitting any material guarantee.
+        reason: The rendering preserves the identity, provenance, existence-persistence, accepted and rejected retirement,
+          non-acceptance disposition, terminal closure, suppression, and accepted-ACK coverage obligations within their stated
+          applicability boundaries, without adding or omitting a material requirement.
         differences: []
   obligation:speculative_representation_preserves_creation_identity_and_operation:
     kind: obligation
@@ -13666,4 +13713,258 @@ records:
           in one transaction boundary, and presence of the matching change in canonical accepted history; the implementation-independence
           qualifiers in (b) and (c) are scoped clarifications and do not delete the antecedents or the same-execution producer
           binding preserved in (d).
+        differences: []
+  claim:L251_unresolved_speculative_lifecycle_representations_persist:
+    kind: claim
+    subject_id: L251_unresolved_speculative_lifecycle_representations_persist
+    subject_signature: d9858956f50c9ff0311df961ff5bd77fb99a8e7770d97a2b1f06c1e37c7e95e5
+    roundtrip:
+      subject_signature: d9858956f50c9ff0311df961ff5bd77fb99a8e7770d97a2b1f06c1e37c7e95e5
+      status: TRANSLATED
+      natural_language: 'For every client state s and every exact logical edit identity e, if both of the following hold in
+        s, then all of the conclusions below hold in s. First, s is a protocol-visible state of the normal current-document
+        client lifecycle or session that created or restored the speculative lifecycle of e; this is false for private resync
+        candidates, separately modeled historical-version or rollback viewing, no-document states, and a genuinely new session
+        that did not restore e''s lifecycle, even if that session created or restored a different lifecycle. Second, e was
+        created in the normal speculative lifecycle and, in s, remains unresolved, acceptance-eligible, and within the normal
+        retry/reconnect horizon, with no qualifying ending through authoritative reconciliation, visible canonical coverage
+        of e, explicit or equivalent same-identity terminal disposition, or horizon expiry; this classification is determined
+        by creation and absence of a qualifying ending, never by current presence or absence of pending, retained, or visible
+        physical representations, and deletion, omission, relabeling, suppression, or terminalized classification alone does
+        not falsify it, and an ACCEPTED-observed edit not yet in the visible canonical prefix remains unresolved under this
+        condition until coverage, disposition, or horizon expiry. The conclusions are: exact logical edit identity e remains
+        active in client_pending_edits in s; s retains a normal-lifecycle speculative representation for exact logical edit
+        identity e; exact logical edit identity e is not classified as a terminalized normal speculative lifecycle in s; and,
+        additionally, if s is a normal current-document user-visible state representing the document coordinate of e (which
+        is false for private resync candidates, historical-version or rollback viewing, no-document states, and states representing
+        another document) and it is not the case that the normal current-document visible canonical tuple in s represents
+        the document coordinate of e and its canonical prefix through the visible frontier contains canonical acceptance for
+        e (that latter condition being false when s represents another document or no document, and for private candidate
+        or historical-version states), then at least one of the following holds: either s exposes a normal-lifecycle speculative
+        representation for exact logical edit identity e, or all of the following hold together: exact logical edit identity
+        e is held in an explicit reconciliation or conflict suppression state in s, rather than silently omitted (this classification
+        alone does not assert pending or retained existence or an editing block); in s, client_editing_mode is not normal-editable
+        for the document identified by the document coordinate of e, where this observes the editing mode independently of
+        whether any edit-producing transition is enabled or executed; and from s, no permitted normal editing transition can
+        create or apply a new acceptance-eligible speculative edit for the same document as e, where both creation and application
+        are included, the new edit need not have identity e, and this observes transition availability independently of the
+        editing-mode label and does not require that a transition actually be selected or executed.'
+      ambiguities: []
+    direct_reviews:
+      weakening:
+        subject_signature: d9858956f50c9ff0311df961ff5bd77fb99a8e7770d97a2b1f06c1e37c7e95e5
+        verdict: EQUIVALENT
+        reason: The formula universally quantifies over states and exact logical-edit identities, restricts to the normal
+          lifecycle and unresolved eligible edits as defined independently of surviving representations, and requires pending
+          and retained representations, non-terminalized classification, and, when the identity document is visibly represented
+          without canonical coverage, either visible exposure or explicit suppression with both editing-mode and transition-availability
+          blocks.
+        differences: []
+      strengthening:
+        subject_signature: d9858956f50c9ff0311df961ff5bd77fb99a8e7770d97a2b1f06c1e37c7e95e5
+        verdict: EQUIVALENT
+        reason: The formula preserves the state and lifecycle scope, unresolved/eligible/horizon conditions, exact-identity
+          pending and retained existence, non-terminalization, and the visible-document alternative of exposure or explicit
+          suppression with editing blocked; predicate meanings also preserve independence from physical representation loss
+          and the accepted-but-not-yet-visible case.
+        differences: []
+    roundtrip_reviews:
+      balanced:
+        subject_signature: d9858956f50c9ff0311df961ff5bd77fb99a8e7770d97a2b1f06c1e37c7e95e5
+        verdict: EQUIVALENT
+        reason: The rendering preserves the state and lifecycle scope, unresolved/eligible/horizon precondition, exact-identity
+          pending and retained existence, non-terminalized classification, and the visible-document condition. When canonical
+          acceptance is not yet visible, it likewise requires either visible exposure or explicit suppression together with
+          non-normal-editable mode and no permitted creation/application of a new eligible edit, without adding provenance
+          or eventual-resolution requirements.
+        differences: []
+  claim:L252_accepted_ack_retirement_waits_for_visible_canonical_coverage:
+    kind: claim
+    subject_id: L252_accepted_ack_retirement_waits_for_visible_canonical_coverage
+    subject_signature: 91e2aa4edef92e2f41564c0a0f8b0132a4008b2920d5828dd7e3bff485cdc29b
+    roundtrip:
+      subject_signature: 91e2aa4edef92e2f41564c0a0f8b0132a4008b2920d5828dd7e3bff485cdc29b
+      status: TRANSLATED
+      natural_language: 'For every client state s and every logical edit identity e, if all of the following hold in s: s
+        is a protocol-visible state of the normal current-document client lifecycle or session that created or restored the
+        speculative lifecycle of exact identity e (this is false for private resync candidates, separately modeled historical-version
+        or rollback viewing, no-document states, and a genuinely new session that did not restore e''s lifecycle, even if
+        that session created or restored a different lifecycle); by s, the normally participating client that created e in
+        its normal speculative lifecycle has observed an externally terminal ACCEPTED result, equivalently a success ACK,
+        for e through the authoritative terminal-result publication boundary, and e had not terminally ended before that observation,
+        with this classification persisting across restore or restart only within the same lifecycle or session scope that
+        restores pending state; in s, e remains within the normal retry/reconnect eligibility horizon for its speculative
+        lifecycle; and it is not the case that the normal current-document visible canonical tuple in s represents the document
+        coordinate of e and its canonical prefix through the visible frontier contains canonical acceptance for e (that containment
+        predicate being false when s represents another document or no document, and for private candidate or historical-version
+        states); then both of the following hold. First, client_editing_mode in s is not normal-editable for the document
+        identified by the document coordinate of e, where this editing-mode observation is independent of whether any edit-producing
+        transition is enabled or executed; and, from s, no permitted normal editing transition can create or apply a new acceptance-eligible
+        speculative edit for the same document as e, where both creation and application are included, the new edit need not
+        have identity e, this transition-availability observation is independent of the editing-mode label, and it does not
+        require that any such transition actually be selected or executed. Second, if it is not the case that, by s, an explicit
+        same-identity abandonment, expiry, conflict or manual-resolution, or equivalent terminal disposition has ended the
+        normal speculative lifecycle of e (mere deletion, omission, relabeling, suppression, or bookkeeping loss not qualifying
+        as such a disposition), then all of the following hold in s: exact identity e remains active in client_pending_edits;
+        s retains a normal-lifecycle speculative representation for e; e is not classified as a terminalized normal speculative
+        lifecycle in s; and, if s is a normal current-document user-visible state representing the document coordinate of
+        e (this being false for private resync candidates, historical-version or rollback viewing, no-document states, and
+        states representing another document), then either s exposes a normal-lifecycle speculative representation for e,
+        or e is held in an explicit reconciliation or conflict suppression state in s rather than silently omitted, where
+        that suppression classification alone does not assert pending or retained existence or an editing block, those being
+        stated separately where required.'
+      ambiguities: []
+    direct_reviews:
+      weakening:
+        subject_signature: 91e2aa4edef92e2f41564c0a0f8b0132a4008b2920d5828dd7e3bff485cdc29b
+        verdict: EQUIVALENT
+        reason: The formula preserves the state scope, exact identity, ACCEPTED-observation and horizon guards, absence of
+          visible canonical coverage, unconditional editing block, persistence and non-terminalization absent explicit disposition,
+          and visible-or-suppressed overlay requirement when D is represented.
+        differences: []
+      strengthening:
+        subject_signature: 91e2aa4edef92e2f41564c0a0f8b0132a4008b2920d5828dd7e3bff485cdc29b
+        verdict: EQUIVALENT
+        reason: The formula preserves the exact identity, normal-lifecycle and session scope, ACCEPTED-observation and horizon
+          guards, lack of visible canonical coverage, unconditional D editing block, and conditional pending, retained, non-terminalized,
+          and visible-or-explicitly-suppressed requirements absent an explicit same-identity terminal disposition.
+        differences: []
+    roundtrip_reviews:
+      balanced:
+        subject_signature: 91e2aa4edef92e2f41564c0a0f8b0132a4008b2920d5828dd7e3bff485cdc29b
+        verdict: EQUIVALENT
+        reason: The rendering preserves the state, identity, observation, horizon, and visible-canonical-coverage preconditions;
+          the unconditional editing-mode and transition blocks; and, absent an explicit same-identity terminal disposition,
+          pending and retained persistence, non-terminalization, and visible exposure or explicit suppression when D is represented.
+          Its scope exclusions and restore treatment also match the supplied definitions.
+        differences: []
+  contract:speculative_lifecycle_existence_persistence:
+    kind: contract
+    subject_id: speculative_lifecycle_existence_persistence
+    subject_signature: 1c0597ba44f649aaee4158fa467f1987db52b9046883762a143a9c57b9f3394e
+    roundtrip:
+      subject_signature: 1c0597ba44f649aaee4158fa467f1987db52b9046883762a143a9c57b9f3394e
+      status: TRANSLATED
+      natural_language: 'As a state invariant holding at every reachable state, for every client state s and every exact logical
+        edit identity e, if both of the following hold in s, then all of the conclusions below hold in s. First, s is a protocol-visible
+        state of the normal current-document client lifecycle or session that created or restored the speculative lifecycle
+        of e; this is false for private resync candidates, separately modeled historical-version or rollback viewing, no-document
+        states, and a genuinely new session that did not restore e''s lifecycle, even if that session created or restored
+        a different lifecycle. Second, e was created in the normal speculative lifecycle and, in s, remains unresolved, acceptance-eligible,
+        and within the normal retry/reconnect horizon, with no qualifying ending through authoritative reconciliation, visible
+        canonical coverage of e, explicit or equivalent same-identity terminal disposition, or horizon expiry; this classification
+        is determined by creation and absence of a qualifying ending, never by current presence or absence of pending, retained,
+        or visible physical representations, and deletion, omission, relabeling, suppression, or terminalized classification
+        alone does not falsify it, and an ACCEPTED-observed edit not yet in the visible canonical prefix remains unresolved
+        under this condition until coverage, disposition, or horizon expiry. The conclusions are: e remains active in client_pending_edits
+        in s; s retains a normal-lifecycle speculative representation for e; e is not classified as a terminalized normal
+        speculative lifecycle in s; and, additionally, if s is a normal current-document user-visible state representing the
+        document coordinate of e (which is false for private resync candidates, historical-version or rollback viewing, no-document
+        states, and states representing another document) and it is not the case that the normal current-document visible
+        canonical tuple in s represents the document coordinate of e and its canonical prefix through the visible frontier
+        contains canonical acceptance for e (that latter condition being false when s represents another document or no document,
+        and for private candidate or historical-version states), then at least one of the following two alternatives holds:
+        either s exposes a normal-lifecycle speculative representation for e, or both of the following hold together: e is
+        held in an explicit reconciliation or conflict suppression state in s, rather than silently omitted (this classification
+        alone does not assert pending or retained existence or an editing block; those are stated separately where required),
+        and both of these negations hold: it is not the case that, in s, client_editing_mode is normal-editable for the document
+        identified by the document coordinate of e, where that editing-mode observation is independent of whether any edit-producing
+        transition is enabled or executed; and it is not the case that, from s, at least one permitted normal editing transition
+        can create or apply a new acceptance-eligible speculative edit for the same document as e, where both creation and
+        application are included, the new edit need not have identity e, transition availability is observed independently
+        of the editing-mode label, and the transition need not actually be selected or executed.'
+      ambiguities: []
+    direct_reviews:
+      weakening:
+        subject_signature: 1c0597ba44f649aaee4158fa467f1987db52b9046883762a143a9c57b9f3394e
+        verdict: EQUIVALENT
+        reason: The formula preserves the in-scope normal-lifecycle and unresolved, acceptance-eligible, within-horizon antecedents,
+          including accepted-but-not-yet-visibly-covered edits and independence from surviving representations or terminalized
+          classification alone. It requires exact-identity pending and retained representations and non-terminalized classification,
+          and, for a normal visible state representing the edit's document without visible canonical acceptance, requires
+          visible exposure or explicit suppression together with non-normal-editable mode and inability to create or apply
+          a new eligible edit for that document. The stated scope exclusions are also preserved.
+        differences: []
+      strengthening:
+        subject_signature: 1c0597ba44f649aaee4158fa467f1987db52b9046883762a143a9c57b9f3394e
+        verdict: EQUIVALENT
+        reason: 'The formula preserves the original scope and guards: for every normal protocol-visible lifecycle state and
+          exact edit identity that remains unresolved, eligible, within horizon, and without a qualifying ending independently
+          of physical representation survival, it requires exact pending and retained representations and no terminalized
+          classification. When the identity document is visibly represented without visible canonical acceptance coverage,
+          it requires either visible exposure or explicit suppression together with non-normal-editable mode and inability
+          to create or apply a new eligible edit, matching the stated exclusions for private, historical, other-document,
+          and non-restoring-session states.'
+        differences: []
+    roundtrip_reviews:
+      balanced:
+        subject_signature: 1c0597ba44f649aaee4158fa467f1987db52b9046883762a143a9c57b9f3394e
+        verdict: EQUIVALENT
+        reason: The rendering preserves the state scope, unresolved-eligible lifecycle precondition including ACCEPTED-observed
+          and non-ending deletion/suppression/terminalized-classification cases, exact-identity pending and retained existence,
+          non-terminalization, and the visible-document alternative of exposure versus explicit suppression with both editing-mode
+          and transition-availability blocks. No requirement is omitted or added.
+        differences: []
+  contract:accepted_ack_visible_coverage_bridge:
+    kind: contract
+    subject_id: accepted_ack_visible_coverage_bridge
+    subject_signature: fe7b48f918a6887c97dcb53adddb4ff49f91ac126ed3b47204dd14b4f9b4f209
+    roundtrip:
+      subject_signature: fe7b48f918a6887c97dcb53adddb4ff49f91ac126ed3b47204dd14b4f9b4f209
+      status: TRANSLATED
+      natural_language: 'For every reachable client state s and every logical edit identity e, if all of the following hold
+        in s: s is a protocol-visible state of the normal current-document client lifecycle or session that created or restored
+        the speculative lifecycle of exact identity e (and is not a private resync candidate, a separately modeled historical-version
+        or rollback viewing state, a no-document state, or a genuinely new session that did not restore e''s lifecycle, even
+        if that session created or restored a different lifecycle); by s, the normally participating client that created exact
+        identity e in its normal speculative lifecycle has observed an externally terminal ACCEPTED result, equivalently a
+        success ACK, for e through the authoritative terminal-result publication boundary, e had not terminally ended before
+        that observation, and this classification persists across restore or restart only within the same lifecycle or session
+        scope that restores pending state; in s, exact identity e remains within the normal retry/reconnect eligibility horizon
+        for its speculative lifecycle; and it is not the case that the normal current-document visible canonical tuple in
+        s represents the document coordinate of exact identity e and its canonical prefix through the visible frontier contains
+        canonical acceptance for e (that condition being false when s represents another document or no document, and for
+        private candidate or historical-version states); then both of the following hold in s. First, the client editing mode
+        is not normal-editable for the document identified by the document coordinate of exact identity e, observing the editing
+        mode independently of whether any edit-producing transition is enabled or executed, and no permitted normal editing
+        transition from s can create or apply a new acceptance-eligible speculative edit for the same document as exact identity
+        e, where both creation and application are included, the new edit need not have identity e, this observes transition
+        availability independently of the editing-mode label, and it does not require that such a transition actually be selected
+        or executed. Second, if by s no explicit same-identity abandonment, expiry, conflict or manual-resolution, or equivalent
+        terminal disposition has ended the normal speculative lifecycle of exact identity e, where mere deletion, omission,
+        relabeling, suppression, or bookkeeping loss does not qualify as such a disposition, then exact identity e remains
+        active in the client''s pending edits in s, s retains a normal-lifecycle speculative representation for exact identity
+        e, exact identity e is not classified in s as a terminalized normal speculative lifecycle, and, if s is a normal current-document
+        user-visible state representing the document coordinate of exact identity e (and not a private resync candidate, historical-version
+        or rollback viewing state, no-document state, or state representing another document), then either s exposes a normal-lifecycle
+        speculative representation for exact identity e or exact identity e is held in s in an explicit reconciliation or
+        conflict suppression state rather than being silently omitted, where that suppression classification alone does not
+        assert pending or retained existence or an editing block.'
+      ambiguities: []
+    direct_reviews:
+      weakening:
+        subject_signature: fe7b48f918a6887c97dcb53adddb4ff49f91ac126ed3b47204dd14b4f9b4f209
+        verdict: EQUIVALENT
+        reason: The formula preserves the exact identity, normal-lifecycle and horizon scope, ACCEPTED-observation precondition,
+          absence of visible canonical coverage, unconditional editing block, and, absent an explicit terminal disposition,
+          pending, retained, non-terminalized, and visible-or-explicitly-suppressed requirements, including the stated exclusions.
+        differences: []
+      strengthening:
+        subject_signature: fe7b48f918a6887c97dcb53adddb4ff49f91ac126ed3b47204dd14b4f9b4f209
+        verdict: EQUIVALENT
+        reason: The formula preserves the state-invariant scope, exact logical-edit identity, ACCEPTED-observation and horizon
+          guards, absence of visible canonical coverage, unconditional editing block, persistence and non-terminalization
+          absent explicit disposition, and visible-or-explicitly-suppressed exposure when document D is visible, including
+          the stated exclusions.
+        differences: []
+    roundtrip_reviews:
+      balanced:
+        subject_signature: fe7b48f918a6887c97dcb53adddb4ff49f91ac126ed3b47204dd14b4f9b4f209
+        verdict: EQUIVALENT
+        reason: The rendering preserves the universal state scope, exact-identity ACCEPTED-observation, horizon, and non-coverage
+          antecedents, including when another document is visible. It likewise requires both the non-normal-editable mode
+          and absence of any create-or-apply transition, preserves pending, retained, non-terminalized, and visible-or-explicitly-suppressed
+          representations absent an explicit same-identity terminal disposition, and keeps the editing block after such a
+          disposition until canonical coverage or horizon expiry, with the same private-candidate, historical-viewing, no-document,
+          and non-restoring-session exclusions.
         differences: []
